@@ -1,65 +1,173 @@
 #!/usr/bin/env python3
-"""Build DIMM firmware 4.04 (CF/HDD boot on Triforce/Chihiro) from the public 4.03 chip image + assembled stubs.
-usage: build404.py <TSOP_FW_Dimm403.bin> <out.bin>   (build.sh runs it in the folder with the assembled code)"""
-import struct, sys, zlib, hashlib
-src, out = sys.argv[1:3]
-img = bytearray(open(src, 'rb').read()); assert len(img) == 0x200000
-HI = 0x100000; BASE = 0x0C080000
-def off(a): return HI + a - BASE
-assert hashlib.md5(img).hexdigest() == '1af4de36360186ea8f45612053cddce2', 'give the 4.03 TSOP_FW_Dimm403.bin'
-assert img[off(0x0C096E35)] == 0x8D
-img[off(0x0C096E35)] = 0xA0     # IsCdr: BT/S -> BRA, a CD-R is not refused with error 24
-syms = {}
-for line in open('syms.txt'):
-    v, t, n = line.split(); syms[n] = int(v, 16)
-# where each stub section goes, and how big the free space there is
-SECT = {'a': (0x0C092720, 0x100, 'dead'), 'b': (0x0C0930A0, 0xC0, 'dead'),
-        'p1': (0x0C091304, 28, 'pad'), 'p2': (0x0C09A400, 32, 'pad'),
-        'p4': (0x0C090AE4, 28, 'pad'), 'p5': (0x0C091BE4, 28, 'pad')}
-for s, (addr, size, kind) in SECT.items():
-    data = open(s + '.bin', 'rb').read(); assert len(data) <= size, (s, len(data))
-    if kind == 'pad':  # must be NOP padding only, and nothing may point into it
-        assert img[off(addr):off(addr)+size] == b'\x09\x00' * (size // 2), s
-    hi = bytes(img[HI:])
-    for a in range(addr, addr + size, 2):
-        assert hi.find(struct.pack('<I', a)) < 0 or kind == 'dead', (s, hex(a))
-    img[off(addr):off(addr)+len(data)] = data
-def lit(a, old, new):
-    cur = struct.unpack('<I', img[off(a):off(a)+4])[0]
-    assert cur == old, (hex(a), hex(cur))
-    img[off(a):off(a)+4] = struct.pack('<I', new)
-lit(0x0C0823A4, 0x0C082800, syms['S_boot'])     # Triforce/Chihiro boot task entry
-lit(0x0C094F5C, 0x0C0A8160, syms['S_detect'])   # drive task: DetectDevice call
-lit(0x0C094F70, 0x0C094F80, syms['S_gdmain'])   # drive task: ngsGdMain call
-lit(0x0C09C310, 0x0C091AC0, syms['S_gdinit'])   # Triforce loader step 0: GD driver init call
-lit(0x0C09C33C, 0x0C091FA0, syms['S_ready'])    # Triforce loader step 0: IdeReady call
-lit(0x0C09C9A0, 0x0C091D00, syms['H_start'])    # loader load step: back to the start of the file
-lit(0x0C09C9A8, 0x0C091D40, syms['H_read'])     # loader load step: read 64 KB
-lit(0x0C095624, 0x0C0940A0, syms['H_notify'])   # ngs state 0: NAOMI-host notify call
-lit(0x0C095C20, 0x0C0940A0, syms['H_notify'])   # ngs load step: NAOMI-host notify call
-lit(0x0C09C8A4, 0x0C097040, syms['H_health'])   # loader CRC step: GD health check
-lit(0x0C09CB54, 0x0C097040, syms['H_health'])   # loader done step: GD health check
-lit(0x0C09CB64, 0x0C096CA0, syms['H_iscdr'])    # loader done step: IsCdr
-lit(0x0C09CB68, 0x0C096FA0, syms['H_6fa0'])     # loader done step: second disc check
-assert img[off(0x0C12979E):off(0x0C12979E)+2] == b'\x03\x04'
-img[off(0x0C12979E):off(0x0C12979E)+2] = b'\x04\x04'   # version word 0x0403 -> 0x0404
-# separate change: AtaReadData rewritten in place (ataread.s)
-if '--no-read' not in sys.argv:
-    r = open('ataread.bin', 'rb').read(); A, E = 0x0C0A77C0, 0x0C0A78C0; assert len(r) <= E - A, len(r)
-    for i in range(HI, HI + 0x100000, 2):
-        assert not A < struct.unpack_from('<I', img, i)[0] < E if i + 4 <= HI + 0x100000 else True, hex(i)
-    img[off(A):off(E)] = r + b'\x09\x00' * ((E - A - len(r)) // 2)
-# DetectDevice rewritten in place (detect.s): interrupt-safe drive check
-d = open('detect.bin', 'rb').read(); A, E = 0x0C0A8160, 0x0C0A8220; assert len(d) <= E - A
-for i in range(HI, HI + 0x100000, 4):
-    v = struct.unpack_from('<I', img, i)[0]; assert not A < v < E or i == off(0x0C094F70), hex(v)
-img[off(A):off(E)] = d + b'\x09\x00' * ((E - A - len(d)) // 2)
-C = 0x0C0A81F0; c = open('c.bin', 'rb').read(); assert A + len(d) <= C and C + len(c) <= E and syms['S_gdmain'] == C
-img[off(C):off(C)+len(c)] = c   # S_gdmain, behind the drive check
-# CRC trailer: CRC-32 seed FFFFFFFF, no final xor, little-endian at the end; whole hi half CRCs to 0
-raw = zlib.crc32(bytes(img[HI:HI+0xFFFFC])) ^ 0xFFFFFFFF
-img[HI+0xFFFFC:HI+0x100000] = struct.pack('<I', raw)
-assert zlib.crc32(bytes(img[HI:])) ^ 0xFFFFFFFF == 0
-assert zlib.crc32(bytes(img[:HI])) ^ 0xFFFFFFFF == 0
-open(out, 'wb').write(img)
-print(out, hashlib.md5(img).hexdigest())
+"""Build DIMM firmware 4.04 from the 4.03 flash image and the assembled code.
+
+usage: build404.py <TSOP_FW_Dimm403.bin> <out.bin> [--no-read]
+
+build.sh runs this in the folder with the assembled code. --no-read leaves out
+ataread.s and keeps Sega's own sector read, for testing.
+
+Only the main half of the flash is changed. Every change is checked first: the
+bytes being replaced must be exactly what 4.03 has there.
+"""
+import hashlib
+import struct
+import sys
+import zlib
+
+MD5_403 = "1af4de36360186ea8f45612053cddce2"
+HALF = 0x100000             # flash: 1 MB backup half, then 1 MB main half
+RAM_BASE = 0x0C080000       # where the main half runs in RAM
+NOP = b"\x09\x00"
+
+# fmt: off  (keeps the tables below lined up)
+
+# Parts of cfboot.s: file name, address, space there, what was there before.
+#   'unused code'  Sega functions that nothing calls
+#   'gap'          NOPs between two Sega functions
+#   'freed'        end of the old DetectDevice, free because ours is shorter
+CFBOOT_PARTS = [
+    ("drive_task",     0x0C092720, 256, "unused code"),
+    ("loader",         0x0C0930A0, 192, "unused code"),
+    ("skip_notify",    0x0C091304,  28, "gap"),
+    ("health",         0x0C09A400,  32, "gap"),
+    ("skip_disc_type", 0x0C090AE4,  28, "gap"),
+    ("skip_same_disc", 0x0C091BE4,  28, "gap"),
+    ("skip_gd_part",   0x0C0A81F0,  48, "freed"),
+]
+
+# Sega functions replaced in place: file name, start, end (first byte after).
+FUNCTIONS = [
+    ("detect",  0x0C0A8160, 0x0C0A8220),
+    ("ataread", 0x0C0A77C0, 0x0C0A78C0),
+]
+
+# Calls sent to our code. Sega's code keeps the address of each function it
+# calls next to the call, so only that address changes.
+#   address of the pointer, Sega's function, our function, who calls it
+CALLS = [
+    (0x0C0823A4, 0x0C082800, "StartDriveTask", "boot: Triforce/Chihiro boot task"),
+    (0x0C094F5C, 0x0C0A8160, "ReportDevice",   "drive task: DetectDevice"),
+    (0x0C094F70, 0x0C094F80, "SkipGdPart",     "drive task: GD-ROM half"),
+    (0x0C095624, 0x0C0940A0, "SkipNotifyHost", "drive task, state 0: tell the NAOMI"),
+    (0x0C095C20, 0x0C0940A0, "SkipNotifyHost", "drive task, load: tell the NAOMI"),
+    (0x0C09C310, 0x0C091AC0, "WaitForDevice",  "loader step 0: start GD-ROM driver"),
+    (0x0C09C33C, 0x0C091FA0, "WaitForGame",    "loader step 0: is the drive ready"),
+    (0x0C09C9A0, 0x0C091D00, "StartLoad",      "loader step 4: go to start of file"),
+    (0x0C09C9A8, 0x0C091D40, "ReadProgress",   "loader step 4: read 64 KB"),
+    (0x0C09C8A4, 0x0C097040, "CfHealth",       "loader CRC step: drive health"),
+    (0x0C09CB54, 0x0C097040, "CfHealth",       "loader done step: drive health"),
+    (0x0C09CB64, 0x0C096CA0, "SkipDiscType",   "loader done step: CD-R check"),
+    (0x0C09CB68, 0x0C096FA0, "SkipSameDisc",   "loader done step: second disc check"),
+]
+
+# Single values: address, old bytes, new bytes, why.
+VALUES = [
+    (0x0C096E35, b"\x8D", b"\xA0",
+     "CD-R check: BT/S becomes BRA (always jump), so a CD-R is not refused with error 24"),
+    (0x0C12979E, b"\x03\x04", b"\x04\x04",
+     "version number 0x0403 becomes 0x0404"),
+]
+# fmt: on
+
+
+def offset(address):
+    """Position in the flash image of a RAM address in the main half."""
+    return HALF + address - RAM_BASE
+
+
+def read_file(name):
+    with open(name, "rb") as f:
+        return f.read()
+
+
+def read_symbols():
+    """Addresses of the functions in cfboot.s, from build.sh's symbol list."""
+    symbols = {}
+    with open("symbols.txt") as f:
+        for line in f:
+            value, _type, name = line.split()
+            symbols[name] = int(value, 16)
+    return symbols
+
+
+def crc(data):
+    """The boot code's CRC: CRC-32 without the final inversion. 0 = good."""
+    return zlib.crc32(bytes(data)) ^ 0xFFFFFFFF
+
+
+def replace(image, address, old, new, what):
+    """Swap old for new, but only if old is really there."""
+    start = offset(address)
+    found = bytes(image[start:start + len(old)])
+    assert len(old) == len(new), what
+    assert found == old, f'{what}: expected {old.hex()} at {address:08X}, found {found.hex()}'
+    image[start:start + len(new)] = new
+
+
+def check_no_pointers(original, first, last, what):
+    """Fail if 4.03 holds an address from first to last (inclusive) anywhere."""
+    for position in range(HALF, 2 * HALF - 2, 2):
+        value, = struct.unpack_from("<I", original, position)
+        assert not first <= value <= last, f'{what}: {value:08X} is used at {position:X}'
+
+
+def add_cfboot(image, original):
+    for name, address, space, kind in CFBOOT_PARTS:
+        code = read_file(name + ".bin")
+        assert len(code) <= space, f'{name}: {len(code)} bytes, room for {space}'
+        start = offset(address)
+        if kind == "gap":
+            assert original[start:start + space] == NOP * (space // 2), f'{name}: not a gap'
+            check_no_pointers(original, address, address + space - 1, name)
+        image[start:start + len(code)] = code
+
+
+def replace_functions(image, original, names):
+    for name, first, end in FUNCTIONS:
+        if name not in names:
+            continue
+        code = read_file(name + ".bin")
+        space = end - first
+        assert len(code) <= space, f'{name}: {len(code)} bytes, room for {space}'
+        # Sega's code may point to the start of the function, not into it
+        check_no_pointers(original, first + 1, end - 1, name)
+        image[offset(first):offset(end)] = code + NOP * ((space - len(code)) // 2)
+
+
+def main():
+    arguments = [a for a in sys.argv[1:] if a != "--no-read"]
+    if len(arguments) != 2:
+        sys.exit(__doc__)
+    source, output = arguments
+
+    original = read_file(source)
+    assert hashlib.md5(original).hexdigest() == MD5_403, "give the 4.03 TSOP_FW_Dimm403.bin"
+    image = bytearray(original)
+    symbols = read_symbols()
+
+    functions = ["detect"] if "--no-read" in sys.argv else ["detect", "ataread"]
+    replace_functions(image, original, functions)
+
+    # SkipGdPart goes behind the new DetectDevice, inside the old one's space
+    detect_end = 0x0C0A8160 + len(read_file("detect.bin"))
+    assert detect_end <= symbols["SkipGdPart"], "detect.s has grown into SkipGdPart"
+    add_cfboot(image, original)
+
+    for address, sega_function, our_function, what in CALLS:
+        replace(image, address, struct.pack("<I", sega_function),
+                struct.pack("<I", symbols[our_function]), what)
+    for address, old, new, what in VALUES:
+        replace(image, address, old, new, what)
+
+    # The last 4 bytes of each half make the CRC of the whole half come out as 0
+    image[-4:] = struct.pack("<I", crc(image[HALF:-4]))
+    assert crc(image[HALF:]) == 0, "main half: bad CRC"
+    assert crc(image[:HALF]) == 0, "backup half: bad CRC"
+
+    with open(output, "wb") as f:
+        f.write(image)
+    print(output, hashlib.md5(image).hexdigest())
+
+
+if __name__ == "__main__":
+    main()

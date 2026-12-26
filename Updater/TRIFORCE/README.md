@@ -1,6 +1,6 @@
 # DIMM 4.04 updater for Triforce
 
-This is Sega's own Triforce Updater (GDT-0011) with firmware 4.04 in it. It runs on a **Type 1 Triforce** and only updates the DIMM board. `CHANGES.md` lists everything that differs from Sega's disc.
+This is Sega's own Triforce Updater (GDT-0011) with firmware 4.04 in it. It runs on a **Type 1 Triforce** and only updates the DIMM board.
 
 Flashing can break the DIMM board. If the write fails or the power goes off during it, the board may not load games until its flash chip is rewritten in a chip programmer. Don't use it unless you can recover the chip or accept the risk. It only works by **netboot**, so you need a Net-DIMM or you need to use a NAOMI to boot the updater.
 

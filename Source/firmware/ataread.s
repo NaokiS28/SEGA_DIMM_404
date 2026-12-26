@@ -2,6 +2,12 @@
  * AtaReadData: send a read command to a CF card or IDE drive and copy the
  * sectors it returns into memory.
  *
+ * OPTIONAL: nothing else in 4.04 needs this file. Without it, Sega's own
+ * function stays in place and CF/IDE boot still works, just without the
+ * improvements listed below. The release includes it. GD-ROM loading doesn't
+ * use this function either way.
+ * To leave it out, add --no-read to the build404.py line in build.sh.
+ *
  * Replaces Sega's function of the same purpose, in the same place:
  * 0x0C0A77C0-0x0C0A78BF (256 bytes) in the main half of the 4.03 firmware.
  * Arguments are the same as Sega's, so none of the callers change.
@@ -30,20 +36,7 @@
  *   - A failed read is tried again, up to three tries in all.
  */
 
-! ---- Drive registers -------------------------------------------------------
-        .equ ATA_DATA,          0xB80001C0      ! 16 bits wide
-        .equ ATA_STATUS,        0xB80001DC      ! reading it clears the drive's interrupt
-        .equ ATA_ALT_STATUS,    0xB80003C8      ! same bits, leaves the interrupt alone
-
-! ---- Bits in the status register -------------------------------------------
-        .equ ST_BSY,            0x80            ! busy: the other bits mean nothing yet
-        .equ ST_DF,             0x20            ! drive fault
-        .equ ST_DRQ,            0x08            ! a sector of data is ready
-        .equ ST_ERR,            0x01            ! the command failed
-
-! ---- In Sega's 4.03 firmware -----------------------------------------------
-        .equ SendCommand,       0x0C0A7700      ! int SendCommand(cmd, limit), 0 = ok
-        .equ TICK_COUNT,        0x0C161498      ! system tick counter, 32 bits
+        .include "dimm403.inc"
 
 ! ---- Settings and return values --------------------------------------------
         .equ MAX_TRIES,         3

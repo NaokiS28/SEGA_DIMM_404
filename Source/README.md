@@ -15,18 +15,18 @@ The first output has 4.04 in the main half and keeps the July 2001 backup half o
 - `build404.py`: puts the new code in, checks every pointer it replaces, redoes the checksum
 
 ## updater-naomi
-Puts the new firmware into Sega's CF-BOX updater GDS-0042A (decrypted program, MD5 `40b894330ad3b0384a5a5ea355bb2847`). None of Sega's code is changed. `DIFF.txt` lists every changed byte.
+Puts the new firmware into Sega's CF-BOX updater GDS-0042A (decrypted program, MD5 `40b894330ad3b0384a5a5ea355bb2847`). None of Sega's code is changed.
 
     python3 updater-naomi/build.py --sega decrypted.BIN --firmware TSOP_FW_Dimm404.bin --out FW_Dimm_404.bin
     python3 ../Tools/mkcard.py FW_Dimm_404.bin --name FWDIMM.BIN --size 64 -o FW_Dimm_404_CF_HDD.img
 
 ## updater-triforce
-Puts the new firmware into Sega's Triforce Updater GDT-0011 (`TRFBU.BIN`, decrypted, MD5 `5134088e7495d64b10747368df400d5f`). `Updater/TRIFORCE/CHANGES.md` lists every difference.
+Puts the new firmware into Sega's Triforce Updater GDT-0011 (`TRFBU.BIN`, decrypted, MD5 `5134088e7495d64b10747368df400d5f`). `Updater/TRIFORCE/README.md` lists every difference.
 
     python3 updater-triforce/build.py --sega TRFBU.BIN.gcm --firmware TSOP_FW_Dimm404_2001.bin --out out
 
 ## updater-chihiro
-Puts the new firmware into Sega's updater from GDX-0024A. No Sega program is changed. `DIFF.txt` lists every difference.
+Puts the new firmware into Sega's updater from GDX-0024A. No Sega program is changed.
 
 | Sega file | MD5 starts with | For |
 |---|---|---|

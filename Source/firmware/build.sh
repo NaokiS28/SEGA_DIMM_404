@@ -1,16 +1,53 @@
 #!/bin/bash
-# Builds the 2 MB 4.04 flash image. Usage: ./build.sh TSOP_FW_Dimm403.bin OUT_2001_BACKUP.bin [OUT_403_BACKUP.bin]
-# Needs binutils for SH4 (Debian/Ubuntu: apt install binutils-sh4-linux-gnu) and Python 3.
+# Builds the 2 MB flash image of DIMM firmware 4.04.
+#
+# Usage: ./build.sh TSOP_FW_Dimm403.bin OUT_2001_BACKUP.bin [OUT_403_BACKUP.bin]
+#
+#   TSOP_FW_Dimm403.bin  the 4.03 flash image to start from
+#   OUT_2001_BACKUP.bin  4.04 in the main half, backup half left as it was
+#   OUT_403_BACKUP.bin   4.04 in the main half, 4.03 in the backup half
+#
+# Needs Python 3 and binutils for SH-4
+# (Debian/Ubuntu: apt install binutils-sh4-linux-gnu).
 set -e
-[ $# = 2 ] || [ $# = 3 ] || { sed -n 2,3p "$0"; exit 1; }
-IN=$(realpath "$1"); OUT=$(realpath -m "$2"); OUT3=${3:+$(realpath -m "$3")}; S=$(cd "$(dirname "$0")" && pwd)
-T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; cd "$T"
-P=sh4-linux-gnu
-$P-as -little -o stubs.o "$S/stubs.s"; $P-ld -EL -T "$S/link.ld" -o stubs.elf stubs.o
-for s in a b c p1 p2 p4 p5; do $P-objcopy -O binary -j .$s stubs.elf $s.bin; done
-$P-nm stubs.elf > syms.txt
-for f in detect ataread; do $P-as -little -o $f.o "$S/$f.s"; $P-objcopy -O binary -j .text $f.o $f.bin; done
-python3 "$S/build404.py" "$IN" "$OUT"
-if [ -n "$OUT3" ]; then   # backup half = the main half of 4.03, main half = 4.04
-  { tail -c 1048576 "$IN"; tail -c 1048576 "$OUT"; } > "$OUT3"; md5sum "$OUT3"
+
+if [ $# -lt 2 ] || [ $# -gt 3 ]; then
+    sed -n '2,11s/^# \{0,1\}//p' "$0"
+    exit 1
+fi
+
+SOURCE=$(cd "$(dirname "$0")" && pwd)
+IN=$(realpath "$1")
+OUT_2001=$(realpath -m "$2")
+OUT_403=${3:+$(realpath -m "$3")}
+
+AS="sh4-linux-gnu-as -little -I $SOURCE"
+LD="sh4-linux-gnu-ld -EL"
+OBJCOPY="sh4-linux-gnu-objcopy -O binary"
+NM=sh4-linux-gnu-nm
+HALF=1048576        # the flash holds two 1 MB halves: backup first, then main
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+cd "$WORK"
+
+# cfboot.s: one file of machine code for each section in link.ld
+$AS -o cfboot.o "$SOURCE/cfboot.s"
+$LD -T "$SOURCE/link.ld" -o cfboot.elf cfboot.o
+for section in drive_task loader skip_gd_part skip_notify health skip_disc_type skip_same_disc; do
+    $OBJCOPY -j .$section cfboot.elf $section.bin
+done
+$NM cfboot.elf > symbols.txt     # build404.py looks up the function addresses here
+
+# detect.s and ataread.s: each replaces one Sega function
+for name in detect ataread; do
+    $AS -o $name.o "$SOURCE/$name.s"
+    $OBJCOPY -j .text $name.o $name.bin
+done
+
+python3 "$SOURCE/build404.py" "$IN" "$OUT_2001"
+
+if [ -n "$OUT_403" ]; then
+    { tail -c $HALF "$IN"; tail -c $HALF "$OUT_2001"; } > "$OUT_403"
+    md5sum "$OUT_403"
 fi
