@@ -1,0 +1,228 @@
+== fw404-512.bin against Sega's FACTORYCHECKXB-512.bin
+Sega                               new                                result
+boot.id                            boot.id                            CHANGED  480 -> 480 bytes, md5 57a945ae -> 3018ce20
+   --- Sega
+   b'\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+   +++ new
+   b'\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+FactoryCheck.xbe                   FactoryCheck.xbe                   same
+FactoryCheckT.xbe                  FactoryCheckT.xbe                  same
+FactoryCheckU.xbe                  FactoryCheckU.xbe                  same
+firmware.asic                      firmware.asic                      same
+firmware.bin                       firmware.bin                       same
+firmware2.bin                      firmware2.bin                      same
+Media/                             Media/                             same
+Media/dsstdfx.bin                  Media/dsstdfx.bin                  same
+Media/FontFixed.xpr                Media/FontFixed.xpr                same
+Media/Gamepad.xpr                  Media/Gamepad.xpr                  same
+Media/main.0317                    Media/main.0404                    CHANGED  1048576 -> 1048576 bytes, md5 5683f722 -> 1ce43c9e
+Media/main.0317xd                  Media/main.0317xd                  same
+Media/segaboot.img1                Media/segaboot.img1                same
+Media/segaboot.img1.s              Media/segaboot.img1.s              same
+Media/textures.xpr                 Media/textures.xpr                 same
+Media/tone.wav                     Media/tone.wav                     same
+Media/Ver1100.bin                  Media/Ver1100.bin                  same
+Media/Ver1305.bin                  Media/Ver1305.bin                  same
+Media/versions.ini                 Media/versions.ini                 CHANGED  293 -> 77 bytes, md5 1a762c7c -> d0eb8763
+   --- Sega
+   ;
+   ; プログラムイメージのバージョン情報ファイル
+   ; 
+   
+   [2ndBoot]
+   Version=0x0219
+   Filename=d:\Media\segaboot.img1.s
+   
+   [Dimm]
+   Version=0x0317
+   Filename=d:\Media\main.0317
+   
+   [Network0]
+   Version=0x1100
+   Filename=d:\Media\Ver1100.bin
+   
+   [Network]
+   Version=0x1305
+   Filename=d:\Media\Ver1305.bin
+   
+   +++ new
+   ; DIMM firmware 4.04
+   
+   [Dimm]
+   Version=0x0404
+   Filename=d:\Media\main.0404
+   
+
+Changed sectors (all): 0x15000-0x151FF, 0xB5000-0xB53FF, 0x205400-0x2077FF, 0x207A00-0x2095FF, 0x209800-0x20CDFF, 0x20D000-0x20F3FF, 0x20F600-0x20FBFF, 0x20FE00-0x20FFFF, 0x210200-0x2109FF, 0x211000-0x2111FF, 0x211400-0x2115FF, 0x211800-0x215BFF, 0x215E00-0x2B1BFF, 0x304E00-0x304FFF, 0x82D000-0x82D1FF
+
+== fw404-1GB.bin against Sega's FACTORYCHECKXB-1GB.bin
+Sega                               new                                result
+boot.id                            boot.id                            CHANGED  480 -> 480 bytes, md5 57a945ae -> 3018ce20
+   --- Sega
+   b'\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+   +++ new
+   b'\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+FactoryCheck.xbe                   FactoryCheck.xbe                   same
+FactoryCheckT.xbe                  FactoryCheckT.xbe                  same
+FactoryCheckU.xbe                  FactoryCheckU.xbe                  same
+firmware.asic                      firmware.asic                      same
+firmware.bin                       firmware.bin                       same
+firmware2.bin                      firmware2.bin                      same
+Media/                             Media/                             same
+Media/dsstdfx.bin                  Media/dsstdfx.bin                  same
+Media/FontFixed.xpr                Media/FontFixed.xpr                same
+Media/Gamepad.xpr                  Media/Gamepad.xpr                  same
+Media/main.0317                    Media/main.0404                    CHANGED  1048576 -> 1048576 bytes, md5 5683f722 -> 1ce43c9e
+Media/main.0317xd                  Media/main.0317xd                  same
+Media/segaboot.img1                Media/segaboot.img1                same
+Media/segaboot.img1.s              Media/segaboot.img1.s              same
+Media/textures.xpr                 Media/textures.xpr                 same
+Media/tone.wav                     Media/tone.wav                     same
+Media/Ver1100.bin                  Media/Ver1100.bin                  same
+Media/Ver1305.bin                  Media/Ver1305.bin                  same
+Media/versions.ini                 Media/versions.ini                 CHANGED  293 -> 77 bytes, md5 1a762c7c -> d0eb8763
+   --- Sega
+   ;
+   ; プログラムイメージのバージョン情報ファイル
+   ; 
+   
+   [2ndBoot]
+   Version=0x0219
+   Filename=d:\Media\segaboot.img1.s
+   
+   [Dimm]
+   Version=0x0317
+   Filename=d:\Media\main.0317
+   
+   [Network0]
+   Version=0x1100
+   Filename=d:\Media\Ver1100.bin
+   
+   [Network]
+   Version=0x1305
+   Filename=d:\Media\Ver1305.bin
+   
+   +++ new
+   ; DIMM firmware 4.04
+   
+   [Dimm]
+   Version=0x0404
+   Filename=d:\Media\main.0404
+   
+
+Changed sectors (all): 0x25000-0x251FF, 0xC5000-0xC53FF, 0x215400-0x2177FF, 0x217A00-0x2195FF, 0x219800-0x21CDFF, 0x21D000-0x21F3FF, 0x21F600-0x21FBFF, 0x21FE00-0x21FFFF, 0x220200-0x2209FF, 0x221000-0x2211FF, 0x221400-0x2215FF, 0x221800-0x225BFF, 0x225E00-0x2C1BFF, 0x314E00-0x314FFF, 0x83D000-0x83D1FF
+
+== fw403-512.bin against Sega's FACTORYCHECKXB-512.bin
+Sega                               new                                result
+boot.id                            boot.id                            CHANGED  480 -> 480 bytes, md5 57a945ae -> 3018ce20
+   --- Sega
+   b'\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+   +++ new
+   b'\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+FactoryCheck.xbe                   FactoryCheck.xbe                   same
+FactoryCheckT.xbe                  FactoryCheckT.xbe                  same
+FactoryCheckU.xbe                  FactoryCheckU.xbe                  same
+firmware.asic                      firmware.asic                      same
+firmware.bin                       firmware.bin                       same
+firmware2.bin                      firmware2.bin                      same
+Media/                             Media/                             same
+Media/dsstdfx.bin                  Media/dsstdfx.bin                  same
+Media/FontFixed.xpr                Media/FontFixed.xpr                same
+Media/Gamepad.xpr                  Media/Gamepad.xpr                  same
+Media/main.0317                    Media/main.0403                    CHANGED  1048576 -> 1048576 bytes, md5 5683f722 -> 8cae153f
+Media/main.0317xd                  Media/main.0317xd                  same
+Media/segaboot.img1                Media/segaboot.img1                same
+Media/segaboot.img1.s              Media/segaboot.img1.s              same
+Media/textures.xpr                 Media/textures.xpr                 same
+Media/tone.wav                     Media/tone.wav                     same
+Media/Ver1100.bin                  Media/Ver1100.bin                  same
+Media/Ver1305.bin                  Media/Ver1305.bin                  same
+Media/versions.ini                 Media/versions.ini                 CHANGED  293 -> 77 bytes, md5 1a762c7c -> 4da0cf6d
+   --- Sega
+   ;
+   ; プログラムイメージのバージョン情報ファイル
+   ; 
+   
+   [2ndBoot]
+   Version=0x0219
+   Filename=d:\Media\segaboot.img1.s
+   
+   [Dimm]
+   Version=0x0317
+   Filename=d:\Media\main.0317
+   
+   [Network0]
+   Version=0x1100
+   Filename=d:\Media\Ver1100.bin
+   
+   [Network]
+   Version=0x1305
+   Filename=d:\Media\Ver1305.bin
+   
+   +++ new
+   ; DIMM firmware 4.03
+   
+   [Dimm]
+   Version=0x0403
+   Filename=d:\Media\main.0403
+   
+
+Changed sectors (all): 0x15000-0x151FF, 0xB5000-0xB53FF, 0x205400-0x2077FF, 0x207A00-0x2095FF, 0x209800-0x20CDFF, 0x20D000-0x20F3FF, 0x20F600-0x20FBFF, 0x20FE00-0x20FFFF, 0x210200-0x2109FF, 0x211000-0x2111FF, 0x211400-0x2115FF, 0x211800-0x215BFF, 0x215E00-0x2B1BFF, 0x304E00-0x304FFF, 0x82D000-0x82D1FF
+
+== fw403-1GB.bin against Sega's FACTORYCHECKXB-1GB.bin
+Sega                               new                                result
+boot.id                            boot.id                            CHANGED  480 -> 480 bytes, md5 57a945ae -> 3018ce20
+   --- Sega
+   b'\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckU.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+   +++ new
+   b'\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\\FactoryCheckT.xbe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+FactoryCheck.xbe                   FactoryCheck.xbe                   same
+FactoryCheckT.xbe                  FactoryCheckT.xbe                  same
+FactoryCheckU.xbe                  FactoryCheckU.xbe                  same
+firmware.asic                      firmware.asic                      same
+firmware.bin                       firmware.bin                       same
+firmware2.bin                      firmware2.bin                      same
+Media/                             Media/                             same
+Media/dsstdfx.bin                  Media/dsstdfx.bin                  same
+Media/FontFixed.xpr                Media/FontFixed.xpr                same
+Media/Gamepad.xpr                  Media/Gamepad.xpr                  same
+Media/main.0317                    Media/main.0403                    CHANGED  1048576 -> 1048576 bytes, md5 5683f722 -> 8cae153f
+Media/main.0317xd                  Media/main.0317xd                  same
+Media/segaboot.img1                Media/segaboot.img1                same
+Media/segaboot.img1.s              Media/segaboot.img1.s              same
+Media/textures.xpr                 Media/textures.xpr                 same
+Media/tone.wav                     Media/tone.wav                     same
+Media/Ver1100.bin                  Media/Ver1100.bin                  same
+Media/Ver1305.bin                  Media/Ver1305.bin                  same
+Media/versions.ini                 Media/versions.ini                 CHANGED  293 -> 77 bytes, md5 1a762c7c -> 4da0cf6d
+   --- Sega
+   ;
+   ; プログラムイメージのバージョン情報ファイル
+   ; 
+   
+   [2ndBoot]
+   Version=0x0219
+   Filename=d:\Media\segaboot.img1.s
+   
+   [Dimm]
+   Version=0x0317
+   Filename=d:\Media\main.0317
+   
+   [Network0]
+   Version=0x1100
+   Filename=d:\Media\Ver1100.bin
+   
+   [Network]
+   Version=0x1305
+   Filename=d:\Media\Ver1305.bin
+   
+   +++ new
+   ; DIMM firmware 4.03
+   
+   [Dimm]
+   Version=0x0403
+   Filename=d:\Media\main.0403
+   
+
+Changed sectors (all): 0x25000-0x251FF, 0xC5000-0xC53FF, 0x215400-0x2177FF, 0x217A00-0x2195FF, 0x219800-0x21CDFF, 0x21D000-0x21F3FF, 0x21F600-0x21FBFF, 0x21FE00-0x21FFFF, 0x220200-0x2209FF, 0x221000-0x2211FF, 0x221400-0x2215FF, 0x221800-0x225BFF, 0x225E00-0x2C1BFF, 0x314E00-0x314FFF, 0x83D000-0x83D1FF
+
