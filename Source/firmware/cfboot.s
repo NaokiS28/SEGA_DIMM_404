@@ -17,15 +17,15 @@
  *   ---------------  ----------------------  -------------
  *   StartDriveTask   boot                    LoaderMain
  *   ReportDevice     drive task              DetectDevice
- *   SkipGdPart       drive task              NgsGdMain
- *   SkipNotifyHost   drive task, two places  NgsNotifyHost
+ *   SkipGdPart       drive task              ngsGdMain
+ *   SkipNotifyHost   drive task, CF half     naoSetDimmSysInfo
  *   WaitForDevice    loader step 0           GdInit
  *   WaitForGame      loader step 0           GdReady
  *   StartLoad        loader step 4           GdSeek
  *   ReadProgress     loader step 4           GdRead
- *   CfHealth         loader check and done   GdHealth
- *   SkipDiscType     loader done step        GdDiscType
- *   SkipSameDisc     loader done step        GdSameDisc
+ *   CfHealth         loader steps 3 and 5    GdHealth
+ *   SkipDiscType     loader step 5           IsCdr
+ *   SkipSameDisc     loader step 5           GdInfoRecheck
  *
  *
  * cf_state: how the drive task and the loader keep in step
@@ -156,8 +156,8 @@ report_done:
 
 ! ---- WaitForDevice ---------------------------------------------------------
 ! Loader step 0 calls this in place of GdInit. Waits until the drive task has
-! reported. Without a CF it goes on to GdInit. With a CF it must not, because
-! the GD-ROM driver would take over the drive's interrupt.
+! reported, then goes on to GdInit. With a CF the drive task calls GdInit again
+! later, with the same arguments, which starts everything afresh.
 WaitForDevice:
         mov.l   pD_cf_state,r1
         mov.l   @r1,r0
@@ -189,13 +189,8 @@ wait_device:
         lds.l   @r15+,pr
 
 device_known:
-        cmp/eq  #NOT_CF,r0
-        bf      device_is_cf
         mov.l   pD_GdInit,r1
         jmp     @r1
-         nop
-device_is_cf:
-        rts
          nop
 
 ! The drive task never reported, so it is dead or stuck. Stop with an error. A
@@ -227,7 +222,7 @@ pD_Step0Error:          .long Step0Error
 
 
 ! ---- SkipGdPart ------------------------------------------------------------
-! The drive task calls this in place of NgsGdMain, its GD-ROM half. On Triforce
+! The drive task calls this in place of ngsGdMain, its GD-ROM half. On Triforce
 ! and Chihiro the loader runs the GD-ROM drive itself, so return 1, which ends
 ! the drive task.
         .section .skip_gd_part,"ax"
@@ -246,14 +241,14 @@ end_drive_task:
         rts
          mov    #1,r0
 naomi_gd:
-        mov.l   pG_NgsGdMain,r1
+        mov.l   pG_ngsGdMain,r1
         jmp     @r1
          nop
 
         .align 2
 pG_HOST_TYPE:           .long HOST_TYPE
 pG_cf_state:            .long cf_state
-pG_NgsGdMain:           .long NgsGdMain
+pG_ngsGdMain:           .long ngsGdMain
 
 
 /* ===========================================================================
@@ -391,7 +386,7 @@ cf_state:               .long UNDECIDED
  * ======================================================================== */
 
 ! ---- SkipNotifyHost --------------------------------------------------------
-! The drive task calls this in place of NgsNotifyHost, which waits for a task
+! The drive task calls this in place of naoSetDimmSysInfo, which waits for a task
 ! that only runs on a NAOMI. cf_state is 0 only on a NAOMI at this point.
         .section .skip_notify,"ax"
 SkipNotifyHost:
@@ -402,12 +397,12 @@ SkipNotifyHost:
         rts
          nop
 naomi_notify:
-        mov.l   pN_NgsNotifyHost,r1
+        mov.l   pN_naoSetDimmSysInfo,r1
         jmp     @r1
          nop
         .align 2
 pN_cf_state:            .long cf_state
-pN_NgsNotifyHost:       .long NgsNotifyHost
+pN_naoSetDimmSysInfo:       .long naoSetDimmSysInfo
 
 ! ---- CfHealth --------------------------------------------------------------
 ! The loader calls this in place of GdHealth. With a CF, return the drive
@@ -432,9 +427,11 @@ pH_GdHealth:            .long GdHealth
 pH_NGS_ERROR:           .long NGS_ERROR
 
 ! ---- SkipDiscType, SkipSameDisc --------------------------------------------
-! The loader's done step calls these in place of two disc checks. A CF card has
-! no disc to check, so return 0 (ok). Both are the same apart from the function
-! they stand in for, so a macro writes them.
+! Once a game is loaded, loader step 5 reads two files from the disc again
+! every 2 hours, and stops with error 24 the second time that fails. These take
+! the place of the two checks. A CF card has no disc to check, so return 0 (ok).
+! Both are the same apart from the function they stand in for, so a macro
+! writes them.
         .macro  SKIP_FOR_CF name, gd_function, section
         .section \section,"ax"
 \name:
@@ -453,5 +450,5 @@ pH_NGS_ERROR:           .long NGS_ERROR
 2:      .long   \gd_function
         .endm
 
-        SKIP_FOR_CF SkipDiscType, GdDiscType, .skip_disc_type
-        SKIP_FOR_CF SkipSameDisc, GdSameDisc, .skip_same_disc
+        SKIP_FOR_CF SkipDiscType, IsCdr, .skip_disc_type
+        SKIP_FOR_CF SkipSameDisc, GdInfoRecheck, .skip_same_disc

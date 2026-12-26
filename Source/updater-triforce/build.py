@@ -29,7 +29,7 @@ import zlib
 
 MB = 0x100000
 MD5_SEGA = "5134088e7495d64b10747368df400d5f"
-MD5_FIRMWARE = "dfd7e22c83094ce778ed2fed8e214d66"
+MD5_FIRMWARE = "f5df633f99ac8c0e744e6c42a9dc912c"
 
 # GameCube disc header: where the program and the file table are
 DISC_DOL_OFFSET = 0x420  # followed by the offset of the file table

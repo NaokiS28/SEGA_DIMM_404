@@ -18,7 +18,7 @@ Use the file that matches the memory on **your** DIMM board, `FW_Dimm_404_512.bi
 You need a **zero-key PIC** on the DIMM board.
 
 1. Check the files against `HASHES.md`.
-2. Send `FW_Dimm_404.bin` with your usual Chihiro netboot tool.
+2. Send either `FW_Dimm_404_512.bin` or `FW_Dimm_404_1GB.bin` with your usual Chihiro netboot tool.
 3. `MASTER MODE` appears. The arrow is on `HOST`. **Don't press TEST yet.**
 4. Press **SERVICE** to move the arrow down to `MEDIA FIRM UPDATE`, the last line of the left column. Check that the arrow is on that line, then press **TEST**.
 5. Check the line `FIRM VERSION`. It must show your version, then `--> 4.04`. I

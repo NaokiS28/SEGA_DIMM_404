@@ -9,7 +9,7 @@ Builds `TSOP_FW_Dimm404.bin` from the 4.03 chip image (`TSOP_FW_Dimm403.bin`, MD
 
 The first output has 4.04 in the main half and keeps the July 2001 backup half of the 4.03 image (MD5 `dfd7e22c83094ce778ed2fed8e214d66`). The second is the release image, with 4.03 in the backup half (MD5 `ac5c70d17c538268a5dc273313de2a8d`). The updaters only use the main half, which is the same in both.
 
-- `stubs.s`: CF/IDE boot for Triforce and Chihiro, and the load percentage
+- `cfboot.s`: CF/IDE boot for Triforce and Chihiro, and the load percentage
 - `detect.s`: drive check
 - `ataread.s`: CF/IDE reading
 - `build404.py`: puts the new code in, checks every pointer it replaces, redoes the checksum

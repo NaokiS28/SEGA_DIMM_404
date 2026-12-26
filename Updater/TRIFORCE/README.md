@@ -30,7 +30,7 @@ This program can't go back to 4.03. Use a chip programmer for that.
 ## Changes to Sega's disc
 
 Original: Sega Triforce Updater GDT-0011, `TRFBU.BIN` decrypted, MD5 `5134088e7495d64b10747368df400d5f`.
-Changed file: `FW_Dimm_404.gcm`, MD5 `22ce5a1a702493aafbc904791d02e536`. The build script checks that every other byte is the same.
+Changed file: `FW_Dimm_404.gcm`, MD5 `21badb58d129dffd0004d426635c3b2b`. The build script checks that every other byte is the same.
 
 | Offset in the file | Bytes | What | Sega | Here |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Changed file: `FW_Dimm_404.gcm`, MD5 `22ce5a1a702493aafbc904791d02e536`. The bui
 | `0x0717C0` | 4 | `main.dol`, address `0x8005C7C0`: what follows it | `8005C7B0` (end screen) | `8005C75C` (Sega's DIMM update, then end screen) |
 | `0x0717C4` | 4 | `main.dol`, address `0x8005C7C4`: the same for the check's other answer | `8005C7B0` | `8005C75C` |
 | `0x079851` | 9 | File table: file name | `main.0317` | `main.0404` |
-| `0x0C483C` | 1,048,576 | The DIMM firmware file | 3.17, MD5 `5683f7223f8c4c603addce81d8902cb2` | 4.04 main half, MD5 `1ce43c9e72b6a18f02fbd33884bcd28e` |
+| `0x0C483C` | 1,048,576 | The DIMM firmware file | 3.17, MD5 `5683f7223f8c4c603addce81d8902cb2` | 4.04 main half, MD5 `0bc640edd94b9570eb7f89213bce7beb` |
 | `0x6EDE89` | 43 | `versions.ini`, `[Dimm]` part | `0x0317`, `/main.0317` | `0x0404`, `/main.0404` |
 
 The three addresses are data: a table that says which screen comes next. No program instructions are changed and no code is added.

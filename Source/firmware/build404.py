@@ -48,16 +48,15 @@ CALLS = [
     (0x0C0823A4, 0x0C082800, "StartDriveTask", "boot: Triforce/Chihiro boot task"),
     (0x0C094F5C, 0x0C0A8160, "ReportDevice",   "drive task: DetectDevice"),
     (0x0C094F70, 0x0C094F80, "SkipGdPart",     "drive task: GD-ROM half"),
-    (0x0C095624, 0x0C0940A0, "SkipNotifyHost", "drive task, state 0: tell the NAOMI"),
-    (0x0C095C20, 0x0C0940A0, "SkipNotifyHost", "drive task, load: tell the NAOMI"),
+    (0x0C095C20, 0x0C0940A0, "SkipNotifyHost", "drive task, CF half: tell the NAOMI"),
     (0x0C09C310, 0x0C091AC0, "WaitForDevice",  "loader step 0: start GD-ROM driver"),
     (0x0C09C33C, 0x0C091FA0, "WaitForGame",    "loader step 0: is the drive ready"),
     (0x0C09C9A0, 0x0C091D00, "StartLoad",      "loader step 4: go to start of file"),
     (0x0C09C9A8, 0x0C091D40, "ReadProgress",   "loader step 4: read 64 KB"),
-    (0x0C09C8A4, 0x0C097040, "CfHealth",       "loader CRC step: drive health"),
-    (0x0C09CB54, 0x0C097040, "CfHealth",       "loader done step: drive health"),
-    (0x0C09CB64, 0x0C096CA0, "SkipDiscType",   "loader done step: CD-R check"),
-    (0x0C09CB68, 0x0C096FA0, "SkipSameDisc",   "loader done step: second disc check"),
+    (0x0C09C8A4, 0x0C097040, "CfHealth",       "loader step 3: drive health"),
+    (0x0C09CB54, 0x0C097040, "CfHealth",       "loader step 5: drive health"),
+    (0x0C09CB64, 0x0C096CA0, "SkipDiscType",   "loader step 5, every 2 hours: IsCdr"),
+    (0x0C09CB68, 0x0C096FA0, "SkipSameDisc",   "loader step 5, every 2 hours: info file"),
 ]
 
 # Single values: address, old bytes, new bytes, why.

@@ -35,5 +35,3 @@ This is Sega's own updater (GDS-0042A) with 4.04 in it. None of Sega's code is c
 
 - Title and target version changed from 4.01 to 4.04
 - Sega's 4.01 firmware replaced with 4.04
-
-Only the main image is written, not the backup. Every changed byte is listed in `Source/updater-naomi/DIFF.txt`.

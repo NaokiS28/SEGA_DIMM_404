@@ -5,8 +5,9 @@
  * Every 0x0C...... address is in the main half of the 4.03 image, as it runs
  * in RAM: file offset = address - 0x0C080000 + 0x100000.
  *
- * Sega's symbol names are not in the firmware. Apart from the task name "ngs"
- * all names here are ours, from reading the code.
+ * Four names are Sega's own, taken from messages in the firmware: ngs,
+ * ngsGdMain, naoSetDimmSysInfo and IsCdr. The others are ours, from reading
+ * the code.
  */
 
 ! ---- Drive registers (standard ATA) ----------------------------------------
@@ -49,8 +50,8 @@
 
 ! ---- "ngs" drive task: NAOMI's CF loader -----------------------------------
         .equ NgsTask,           0x0C094E80
-        .equ NgsGdMain,         0x0C094F80      ! its GD-ROM half
-        .equ NgsNotifyHost,     0x0C0940A0      ! waits for a task only a NAOMI has
+        .equ ngsGdMain,         0x0C094F80      ! its GD-ROM half
+        .equ naoSetDimmSysInfo, 0x0C0940A0      ! waits for a task only a NAOMI has
         .equ NGS_NAME,          0x0C11CE6C      ! the text "ngs"
         .equ NGS_SEMAPHORE,     0x0C129538
         .equ NGS_STATE,         0x0C129AA0
@@ -60,12 +61,17 @@
         .equ NGS_LOAD,          0x0C129AC8      ! not 0 = load the game. Task clears it
 
 ! ---- Triforce/Chihiro loader -----------------------------------------------
-! The loader is a list of steps: 0 = start the drive and find the game,
-! 4 = load it. Later steps check and finish the load.
+! The loader is a list of steps:
+!   0  start the drive, read the security PIC
+!   2  wait for a disc
+!   3  find the game. Compare the CRC of what is in DIMM RAM: go to 4 or 5
+!   4  load the game, then back to 3
+!   5  loaded. Checks the drive once a second, and the disc every 2 hours
+!   6  show an error and stop
         .equ LoaderMain,        0x0C082800      ! the Triforce/Chihiro boot task
-        .equ Step0Ready,        0x0C09C2C0      ! leave step 0: go on
-        .equ Step0Error,        0x0C09C29E      ! leave step 0: show error r0
-        .equ Step4Error,        0x0C09C91C      ! leave step 4: show error r0
+        .equ Step0Ready,        0x0C09C2C0      ! leave step 0: go to step 3
+        .equ Step0Error,        0x0C09C29E      ! leave step 0: go to step 6, error r0
+        .equ Step4Error,        0x0C09C91C      ! leave step 4: go to step 6, error r0
 
 ! ---- GD-ROM functions the loader calls -------------------------------------
         .equ GdInit,            0x0C091AC0      ! start the driver, take the interrupt
@@ -73,9 +79,9 @@
         .equ GdSeek,            0x0C091D00      ! (file, position, DIMM RAM position)
         .equ GdRead,            0x0C091D40      ! (file, bytes)
         .equ GdHealth,          0x0C097040      ! 0 = ok, or the error number
-        .equ GdDiscType,        0x0C096CA0      ! the CD-R check
-        .equ GdSameDisc,        0x0C096FA0      ! compares disc data with the copy read
-                                                ! earlier. Purpose inferred
+        .equ IsCdr,             0x0C096CA0      ! checks the marker file on the disc
+        .equ GdInfoRecheck,     0x0C096FA0      ! reads the info file again and compares it
+                                                ! with the copy from the start
 
 ! ---- An open file: offsets from its address --------------------------------
         .equ FILE_SIZE,         8
